@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운동부 뮤직비디오 사진 올리기</title>
+<style>
+ body{font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;margin:0;background:#0f1115;color:#f2f2f2}
+ .w{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+ h1{font-size:26px;margin:0 0 4px}.sub{color:#9aa0a6;font-size:14px;margin-bottom:22px}
+ label.t{display:block;font-size:14px;margin:16px 0 6px;color:#cfd3d7}
+ input[type=text]{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333;background:#1a1d23;color:#fff;font-size:16px}
+ .pick{display:block;text-align:center;padding:28px 12px;border:2px dashed #4a90e2;border-radius:14px;background:#151a22;cursor:pointer;font-size:16px}
+ .pick input{display:none}
+ button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#4a90e2;color:#fff;font-size:17px;font-weight:600}
+ button:disabled{background:#3a3f47;color:#888}
+ ul{list-style:none;padding:0;margin:14px 0 0;font-size:14px}li{padding:7px 0;border-bottom:1px solid #222;display:flex;justify-content:space-between;gap:8px}
+ li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ok{color:#5cd18b}.err{color:#ff6b6b}.ing{color:#f5c542}
+ .note{color:#8a9096;font-size:13px;margin-top:22px;line-height:1.7}
+ a.club{display:block;padding:14px;margin:8px 0;border-radius:12px;background:#1a1d23;color:#fff;text-decoration:none;font-size:17px}
+</style></head>
+<body><div class="w" id="app"></div>
+<script>
+var SB='https://oyrjnboziaaynsofvpui.supabase.co', KEY='sb_publishable_fgQU4dZY0HanvTEa0JGjcA_yURVOpOS', BUCKET='harmony-mv';
+var OPEN=true, MAX=50*1024*1024;
+var CLUBS={v:{n:'배구부',d:'volleyball'},t:{n:'육상부',d:'track'},c:{n:'크로스핏',d:'crossfit'},x:{n:'4번 동아리',d:'club4'}};
+var seg=location.pathname.split('/').filter(Boolean);var key=(new URLSearchParams(location.search).get('c')||seg[seg.length-1]||'').toLowerCase();
+var club=CLUBS[key], app=document.getElementById('app');
+if(!club){app.innerHTML='<h1>주소를 확인해 주세요</h1><div class="sub">동아리별로 받은 링크로 들어와 주세요.</div>';}
+else if(!OPEN){app.innerHTML='<h1>'+club.n+'</h1><div class="sub">사진 올리기가 마감되었어요. 고마워요!</div>';}
+else{
+ document.title=club.n+' 사진 올리기';
+ app.innerHTML='<h1>'+club.n+' 사진 올리기</h1><div class="sub">하모니 뮤직비디오용 · 로그인 없이 올릴 수 있어요</div>'+
+ '<label class="t">이름 (선택)</label><input type="text" id="who" placeholder="예: 2학년 김OO" maxlength="20">'+
+ '<label class="t">사진·영상</label><label class="pick" id="pickL"><span id="pickT">📷 눌러서 사진·영상 고르기 (여러 개 가능)</span><input type="file" id="f" accept="image/*,video/*" multiple></label>'+
+ '<button id="go" disabled>올리기</button><ul id="list"></ul>'+
+ '<div class="note">· 원본 화질 그대로 올려 주세요 (카톡으로 받은 사진 말고 원본)<br>· 영상은 1개당 50MB까지 올라가요 (길면 잘라서)<br>· 얼굴 나오는 걸 원치 않는 친구 사진은 빼 주세요<br>· 올린 사진은 선생님만 볼 수 있어요</div>';
+ var f=document.getElementById('f'),go=document.getElementById('go'),list=document.getElementById('list'),files=[];
+ f.onchange=function(){files=Array.prototype.slice.call(f.files);list.innerHTML='';
+  files.forEach(function(x,i){var li=document.createElement('li');li.id='r'+i;li.innerHTML='<span></span><span></span>';
+   li.children[0].textContent=x.name;li.children[1].textContent=x.size>MAX?'너무 큼(50MB 초과)':'대기';if(x.size>MAX)li.children[1].className='err';list.appendChild(li);});
+  go.disabled=!files.length;go.textContent='올리기';document.getElementById('pickT').textContent='📷 '+files.length+'개 선택됨 (다시 고르려면 누르기)';};
+ function st(i,t,c){var s=document.getElementById('r'+i).children[1];s.textContent=t;s.className=c;}
+ function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+ function pad(n){return ('0'+n).slice(-2);}
+ function path(x){var d=new Date(),stamp=pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+  var who=document.getElementById('who').value.trim(),ext=(x.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase();
+  return club.d+'/'+stamp+'_'+Math.random().toString(36).slice(2,8)+'_n-'+b64u(x.name).slice(0,80)+(who?'_w-'+b64u(who).slice(0,40):'')+ext;}
+ var done=0,fail=0;
+ function one(i){
+  if(i>=files.length){go.textContent=fail?('완료 '+done+'개 · 실패 '+fail+'개 (실패한 것만 다시 골라 올려 주세요)'):('끝! '+done+'개 올림 · 더 올리려면 다시 고르기');go.disabled=false;f.value='';return;}
+  var x=files[i];if(x.size>MAX){fail++;return one(i+1);}
+  var xhr=new XMLHttpRequest();xhr.open('POST',SB+'/storage/v1/object/'+BUCKET+'/'+path(x));
+  xhr.setRequestHeader('apikey',KEY);xhr.setRequestHeader('Authorization','Bearer '+KEY);
+  xhr.setRequestHeader('Content-Type',x.type||'application/octet-stream');xhr.setRequestHeader('x-upsert','false');
+  xhr.upload.onprogress=function(e){if(e.lengthComputable)st(i,'올리는 중 '+Math.round(e.loaded/e.total*100)+'%','ing');};
+  xhr.onload=function(){if(xhr.status>=200&&xhr.status<300){done++;st(i,'완료 ✓','ok');}else{fail++;st(i,'실패('+xhr.status+')','err');}one(i+1);};
+  xhr.onerror=function(){fail++;st(i,'실패(인터넷 확인)','err');one(i+1);};
+  st(i,'올리는 중…','ing');xhr.send(x);
+ }
+ go.onclick=function(){go.disabled=true;done=0;fail=0;go.textContent='올리는 중… 창을 닫지 마세요';one(0);};
+}
+</script></body></html>
